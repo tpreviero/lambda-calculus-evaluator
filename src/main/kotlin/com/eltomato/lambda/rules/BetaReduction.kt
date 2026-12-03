@@ -3,17 +3,6 @@ package com.eltomato.lambda.rules
 import com.eltomato.lambda.LambdaExpression
 import com.eltomato.lambda.LambdaExpression.*
 
-fun `β-reduction`(lambdaExpression: LambdaExpression): LambdaExpression {
-    return when (lambdaExpression) {
-        is Variable -> lambdaExpression
-        is Abstraction -> Abstraction(lambdaExpression.variable, `β-reduction`(lambdaExpression.expression))
-        is Application -> if (lambdaExpression.first is Abstraction)
-            substitute(lambdaExpression.first.variable, lambdaExpression.second, lambdaExpression.first.expression)
-        else
-            Application(`β-reduction`(lambdaExpression.first), `β-reduction`(lambdaExpression.second))
-    }
-}
-
 fun substitute(toReplace: String, with: LambdaExpression, inExpression: LambdaExpression): LambdaExpression {
     return when (inExpression) {
         is Variable -> if (inExpression.variable == toReplace) with else inExpression
