@@ -1,131 +1,128 @@
 package com.eltomato.lambda.terms
 
-import com.eltomato.lambda.LambdaExpression
-import com.eltomato.lambda.LambdaExpression.Variable
 import com.eltomato.lambda.`_`
 import com.eltomato.lambda.rules.reduce
-import org.junit.Assert.assertThat
-import org.junit.Test
-import org.hamcrest.core.Is.`is` as isSameAs
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class NumeralsTest {
 
     @Test
     fun succZero() {
         val result = succ _ zero
-        assertThat(reduce(result), isSameAs(one))
+        assertEquals(one, reduce(result))
     }
 
     @Test
     fun succOne() {
         val result = succ _ one
-        assertThat(reduce(result), isSameAs(two))
+        assertEquals(two, reduce(result))
     }
 
     @Test
     fun succTwo() {
         val result = succ _ two
-        assertThat(reduce(result), isSameAs(three))
+        assertEquals(three, reduce(result))
     }
 
     @Test
     fun succThree() {
         val result = succ _ three
-        assertThat(reduce(result), isSameAs(four))
+        assertEquals(four, reduce(result))
     }
 
     @Test
     fun succFour() {
         val result = succ _ four
-        assertThat(reduce(result), isSameAs(five))
+        assertEquals(five, reduce(result))
     }
 
     @Test
     fun succFive() {
         val result = succ _ five
-        assertThat(reduce(result), isSameAs(six))
+        assertEquals(six, reduce(result))
     }
 
     @Test
     fun zeroTimesOne() {
         val result = multiply _ zero _ one
-        assertThat(reduce(result), isSameAs(zero))
+        assertEquals(zero, reduce(result))
     }
 
     @Test
     fun oneTimeZero() {
         val result = multiply _ one _ zero
-        assertThat(reduce(result), isSameAs(zero))
+        assertEquals(zero, reduce(result))
     }
 
     @Test
     fun twoTimesOne() {
         val result = multiply _ two _ one
-        assertThat(reduce(result), isSameAs(two))
+        assertEquals(two, reduce(result))
     }
 
     @Test
     fun threeTimesTwo() {
         val result = multiply _ three _ two
-        assertThat(reduce(result), isSameAs(six))
+        assertEquals(six, reduce(result))
     }
 
     @Test
     fun twoTimesThree() {
         val result = multiply _ two _ three
-        assertThat(reduce(result), isSameAs(six))
+        assertEquals(six, reduce(result))
     }
 
     @Test
     fun twoTimesSix() {
         val result = multiply _ two _ six
-        assertThat(reduce(result), isSameAs(twelve))
+        assertEquals(twelve, reduce(result))
     }
 
     @Test
     fun threeTimesFour() {
         val result = multiply _ three _ four
-        assertThat(reduce(result), isSameAs(twelve))
+        assertEquals(twelve, reduce(result))
     }
 
     @Test
     fun predOne() {
         val result = pred _ one
-        assertThat(reduce(result), isSameAs(zero))
+        assertEquals(zero, reduce(result))
     }
 
     @Test
     fun predZero() {
         val result = pred _ zero
-        assertThat(reduce(result), isSameAs(zero))
+        assertEquals(zero, reduce(result))
     }
 
     @Test
     fun predTwo() {
         val result = pred _ two
-        assertThat(reduce(result), isSameAs(one))
+        assertEquals(one, reduce(result))
     }
 
     @Test
     fun predThree() {
         val result = pred _ three
-        assertThat(reduce(result), isSameAs(two))
+        assertEquals(two, reduce(result))
     }
 
     @Test
     fun predFour() {
         val result = pred _ four
-        assertThat(reduce(result), isSameAs(three))
+        assertEquals(three, reduce(result))
     }
 
     @Test
     fun isZero() {
-        assertThat(reduce(isZero _ zero), isSameAs(tru3))
-        assertThat(reduce(isZero _ one), isSameAs(fals3))
-        assertThat(reduce(isZero _ two), isSameAs(fals3))
-        assertThat(reduce(isZero _ four), isSameAs(fals3))
-        assertThat(reduce(isZero _ five), isSameAs(fals3))
-        assertThat(reduce(isZero _ six), isSameAs(fals3))
-        assertThat(reduce(isZero _ twelve), isSameAs(fals3))
+        assertEquals(tru3, reduce(isZero _ zero))
+        assertEquals(fals3, reduce(isZero _ one))
+        assertEquals(fals3, reduce(isZero _ two))
+        assertEquals(fals3, reduce(isZero _ four))
+        assertEquals(fals3, reduce(isZero _ five))
+        assertEquals(fals3, reduce(isZero _ six))
+        assertEquals(fals3, reduce(isZero _ twelve))
     }
 }

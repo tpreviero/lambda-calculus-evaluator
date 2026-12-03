@@ -1,44 +1,39 @@
 package com.eltomato.lambda.terms
 
-import com.eltomato.lambda.LambdaExpression
-import com.eltomato.lambda.LambdaExpression.Variable
 import com.eltomato.lambda.`_`
 import com.eltomato.lambda.rules.reduce
-import org.junit.Assert.assertThat
-import org.junit.Test
-import org.hamcrest.core.Is.`is` as isSameAs
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class FactorialTest {
 
     @Test
     fun zeroFactorial() {
         val statement = fact _ zero
-        assertThat(reduce(statement), isSameAs(one))
+        assertEquals(one, reduce(statement))
     }
 
     @Test
     fun oneFactorial() {
         val statement = fact _ one
-        assertThat(reduce(statement), isSameAs(one))
+        assertEquals(one, reduce(statement))
     }
 
     @Test
     fun twoFactorial() {
         val statement = fact _ two
-        assertThat(reduce(statement), isSameAs(two))
+        assertEquals(two, reduce(statement))
     }
 
     @Test
     fun threeFactorial() {
         val statement = fact _ three
-        assertThat(reduce(statement), isSameAs(six))
+        assertEquals(six, reduce(statement))
     }
 
     @Test
     fun fourFactorial() {
         val statement = fact _ four
-        println(statement)
-        println(Y)
-        assertThat(reduce(statement), isSameAs(reduce(multiply _ twelve _ two)))
+        assertEquals(reduce(multiply _ twelve _ two), reduce(statement))
     }
 }
