@@ -11,5 +11,5 @@ fun main() {
     val program = fact _ three
 
     println(program)
-    generateSequence<LambdaExpression>(program) { e -> `β-reduction`(e).takeIf { it != e } }.drop(1).forEach { println("= $it") }
+    generateSequence<LambdaExpression>(program, ::`β-reduction`).drop(1).forEach { println("= $it") }
 }

@@ -3,14 +3,15 @@ package com.eltomato.lambda.rules
 import com.eltomato.lambda.LambdaExpression
 import com.eltomato.lambda.LambdaExpression.*
 
-fun `β-reduction`(lambdaExpression: LambdaExpression): LambdaExpression {
-    return when (lambdaExpression) {
-        is Variable -> lambdaExpression
-        is Abstraction -> Abstraction(lambdaExpression.variable, `β-reduction`(lambdaExpression.expression))
-        is Application -> if (lambdaExpression.first is Abstraction)
-            substitute(lambdaExpression.first.variable, lambdaExpression.second, lambdaExpression.first.expression)
+fun `β-reduction`(lambdaExpression: LambdaExpression): LambdaExpression? = when (lambdaExpression) {
+    is Variable -> null
+    is Abstraction -> `β-reduction`(lambdaExpression.expression)?.let { Abstraction(lambdaExpression.variable, it) }
+    is Application -> {
+        val (first, second) = lambdaExpression
+        if (first is Abstraction)
+            substitute(first.variable, second, first.expression)
         else
-            Application(`β-reduction`(lambdaExpression.first), `β-reduction`(lambdaExpression.second))
+            `β-reduction`(first)?.let { Application(it, second) } ?: `β-reduction`(second)?.let { Application(first, it) }
     }
 }
 
