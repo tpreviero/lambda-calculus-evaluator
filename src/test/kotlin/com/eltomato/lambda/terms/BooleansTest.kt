@@ -19,4 +19,19 @@ class BooleansTest {
         val statement = eef _ fals3 _ Variable("first") _ Variable("second")
         assertEquals(Variable("second"), reduce(statement))
     }
+
+    @Test
+    fun notTrueIsFalse() {
+        assertEquals(fals3, reduce(not _ tru3))
+    }
+
+    @Test
+    fun notFalseIsTrue() {
+        assertEquals(tru3, reduce(not _ fals3))
+    }
+
+    @Test
+    fun doubleNegation() {
+        assertEquals(tru3, reduce(not _ (not _ tru3)))
+    }
 }

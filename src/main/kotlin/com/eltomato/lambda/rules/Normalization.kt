@@ -16,7 +16,7 @@ private tailrec fun smallStep(lambdaExpression: LambdaExpression): LambdaExpress
     return smallStep(next)
 }
 
-private tailrec fun bigStep(lambdaExpression: LambdaExpression): LambdaExpression = when (lambdaExpression) {
+private fun bigStep(lambdaExpression: LambdaExpression): LambdaExpression = when (lambdaExpression) {
     is Variable -> lambdaExpression
     is Abstraction -> Abstraction(lambdaExpression.variable, bigStep(lambdaExpression.expression))
     is Application -> {
@@ -28,7 +28,7 @@ private tailrec fun bigStep(lambdaExpression: LambdaExpression): LambdaExpressio
     }
 }
 
-private tailrec fun weakHeadNormalForm(lambdaExpression: LambdaExpression): LambdaExpression {
+private fun weakHeadNormalForm(lambdaExpression: LambdaExpression): LambdaExpression {
     if (lambdaExpression !is Application) return lambdaExpression
     val first = weakHeadNormalForm(lambdaExpression.first)
     return if (first is Abstraction)
