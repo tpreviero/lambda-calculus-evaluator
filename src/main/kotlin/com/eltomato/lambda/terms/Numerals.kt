@@ -38,6 +38,7 @@ fun LambdaExpression.toChurchInt(): Int? {
     return if (current is Variable && current.name == x) count else null
 }
 
+/** `0 = λf.λx.x`: apply `f` zero times. */
 val zero =
         λ("f") { f ->
             λ("x") { x ->
@@ -75,6 +76,10 @@ val succ = λ("n") { n ->
     }
 }
 
+/**
+ * `mult a b = a (b succ) 0`: `b succ` is the function "add b"; applying it `a` times to 0 gives `a × b`.
+ * (Another common definition is `λa.λb.λf.a (b f)`: "apply f b times, a times".)
+ */
 val multiply =
         λ("a") { a ->
             λ("b") { b ->
@@ -82,6 +87,7 @@ val multiply =
             }
         }
 
+/** `pow a b = λf.λx.b a f x`, i.e. `a` to the power `b`: `b a` composes "apply f a times" with itself `b` times. */
 val pow = λ("a") { a ->
     λ("b") { b ->
         λ("f") { f ->
@@ -100,11 +106,22 @@ val isZero = λ("n") { n ->
     n _ λ("x") { x -> False } _ True
 }
 
+/** `(a, b) ↦ (b, b + 1)`: shifts a sliding window over the numbers. See [pred]. */
 private val pairStep =
         λ("pair") { pair ->
             pairOf _ (second _ pair) _ (succ _ (second _ pair))
         }
 
+/**
+ * The predecessor, `pred n = first (n pairStep (0, 0))`, with `pred 0 = 0`.
+ *
+ * A numeral can only apply a function n times, never "undo" one application, so this counts up instead,
+ * keeping the previous number alongside the current one:
+ * ```
+ * (0, 0) → (0, 1) → (1, 2) → … → (n-1, n)
+ * ```
+ * After n steps the first component is n - 1.
+ */
 val pred =
         λ("n") { n ->
             first _ (n _ pairStep _ (pairOf _ zero _ zero))
