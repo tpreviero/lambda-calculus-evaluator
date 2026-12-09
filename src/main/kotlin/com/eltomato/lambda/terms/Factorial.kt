@@ -13,7 +13,7 @@ import com.eltomato.lambda.λ
 //                ifThenElse _ (isZero _ n) _ one _ (multiply _ n _ (com.eltomato.lambda.terms.recursive_fact _ (pred _ n)))
 //            }
 
-private val factStep = λ("f") { f ->
+val factStep = λ("f") { f ->
     λ("n") { n ->
         ifThenElse _ (isZero _ n) _ one _ (multiply _ n _ (f _ (pred _ n)))
     }

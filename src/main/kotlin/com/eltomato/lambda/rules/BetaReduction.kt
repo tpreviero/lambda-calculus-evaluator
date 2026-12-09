@@ -48,3 +48,18 @@ fun LambdaExpression.freeVariables(): Set<String> = when (this) {
     is Abstraction -> body.freeVariables() - parameter
     is Application -> function.freeVariables() + argument.freeVariables()
 }
+
+/**
+ * The redex that [step] would contract next: the leftmost, outermost application of a λ,
+ * or `null` if [expression] is in normal form. The returned node is the very object inside [expression].
+ */
+fun redex(expression: LambdaExpression): Application? = when (expression) {
+    is Variable -> null
+    is Abstraction -> redex(expression.body)
+    is Application ->
+        if (expression.function is Abstraction) expression
+        else redex(expression.function) ?: redex(expression.argument)
+}
+
+/** Every term the normal-order reduction of [expression] goes through, starting with [expression] itself. */
+fun trace(expression: LambdaExpression): Sequence<LambdaExpression> = generateSequence(expression, ::step)
