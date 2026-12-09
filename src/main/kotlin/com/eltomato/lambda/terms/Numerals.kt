@@ -84,7 +84,13 @@ val pow = λ("a") { a ->
     }
 }
 
-val isZero = isFals3
+/**
+ * `isZero n = n (λx.false) true`: the numeral n applies "always false" n times to `true`,
+ * so the result stays `true` only when n is zero.
+ */
+val isZero = λ("n") { n ->
+    n _ λ("x") { x -> fals3 } _ tru3
+}
 
 private val pairStep =
         λ("pair") { pair ->

@@ -17,8 +17,9 @@ val fals3 =
         }
     }
 
-val isFals3 = λ("c") { c ->
-    c _ λ("x") { x -> fals3 } _ tru3
+/** Boolean negation: a boolean selects between its two arguments, so `not b = b false true`. */
+val not = λ("b") { b ->
+    b _ fals3 _ tru3
 }
 
 val eef =
