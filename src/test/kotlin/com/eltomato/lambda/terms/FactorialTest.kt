@@ -1,7 +1,7 @@
 package com.eltomato.lambda.terms
 
 import com.eltomato.lambda.`_`
-import com.eltomato.lambda.rules.reduce
+import com.eltomato.lambda.rules.normalize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,30 +10,30 @@ class FactorialTest {
     @Test
     fun zeroFactorial() {
         val statement = fact _ zero
-        assertEquals(one, reduce(statement))
+        assertEquals(one, normalize(statement))
     }
 
     @Test
     fun oneFactorial() {
         val statement = fact _ one
-        assertEquals(one, reduce(statement))
+        assertEquals(one, normalize(statement))
     }
 
     @Test
     fun twoFactorial() {
         val statement = fact _ two
-        assertEquals(two, reduce(statement))
+        assertEquals(two, normalize(statement))
     }
 
     @Test
     fun threeFactorial() {
         val statement = fact _ three
-        assertEquals(six, reduce(statement))
+        assertEquals(six, normalize(statement))
     }
 
     @Test
     fun fourFactorial() {
         val statement = fact _ four
-        assertEquals(reduce(multiply _ twelve _ two), reduce(statement))
+        assertEquals(normalize(multiply _ twelve _ two), normalize(statement))
     }
 }

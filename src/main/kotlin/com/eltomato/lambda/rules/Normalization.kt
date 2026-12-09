@@ -3,36 +3,49 @@ package com.eltomato.lambda.rules
 import com.eltomato.lambda.LambdaExpression
 import com.eltomato.lambda.LambdaExpression.*
 
+/**
+ * Two ways of computing the same normal-order β-normal form:
+ *  - [SMALL_STEP] repeatedly applies the one-step relation [step] until no redex is left;
+ *  - [BIG_STEP] works recursively on the term: an application first evaluates its function part to
+ *    weak head normal form, contracts the redex if one appears, and otherwise normalizes both parts.
+ */
 enum class Semantics { SMALL_STEP, BIG_STEP }
 
-fun reduce(lambdaExpression: LambdaExpression, semantics: Semantics = Semantics.SMALL_STEP): LambdaExpression =
+/**
+ * Reduces [expression] to its β-normal form. Does not terminate if the term has no normal form.
+ */
+fun normalize(expression: LambdaExpression, semantics: Semantics = Semantics.SMALL_STEP): LambdaExpression =
     when (semantics) {
-        Semantics.SMALL_STEP -> smallStep(lambdaExpression)
-        Semantics.BIG_STEP -> bigStep(lambdaExpression)
+        Semantics.SMALL_STEP -> smallStep(expression)
+        Semantics.BIG_STEP -> bigStep(expression)
     }
 
-private tailrec fun smallStep(lambdaExpression: LambdaExpression): LambdaExpression {
-    val next = `β-reduction`(lambdaExpression) ?: return lambdaExpression
+private tailrec fun smallStep(expression: LambdaExpression): LambdaExpression {
+    val next = step(expression) ?: return expression
     return smallStep(next)
 }
 
-private fun bigStep(lambdaExpression: LambdaExpression): LambdaExpression = when (lambdaExpression) {
-    is Variable -> lambdaExpression
-    is Abstraction -> Abstraction(lambdaExpression.variable, bigStep(lambdaExpression.expression))
+private fun bigStep(expression: LambdaExpression): LambdaExpression = when (expression) {
+    is Variable -> expression
+    is Abstraction -> Abstraction(expression.parameter, bigStep(expression.body))
     is Application -> {
-        val first = weakHeadNormalForm(lambdaExpression.first)
-        if (first is Abstraction)
-            bigStep(substitute(first.variable, lambdaExpression.second, first.expression))
+        val function = weakHeadNormalForm(expression.function)
+        if (function is Abstraction)
+            bigStep(function.body.substitute(function.parameter, expression.argument))
         else
-            Application(bigStep(first), bigStep(lambdaExpression.second))
+            Application(bigStep(function), bigStep(expression.argument))
     }
 }
 
-private fun weakHeadNormalForm(lambdaExpression: LambdaExpression): LambdaExpression {
-    if (lambdaExpression !is Application) return lambdaExpression
-    val first = weakHeadNormalForm(lambdaExpression.first)
-    return if (first is Abstraction)
-        weakHeadNormalForm(substitute(first.variable, lambdaExpression.second, first.expression))
+/**
+ * Reduces only the head of the term, until it is either a λ or an application whose head is a variable.
+ * It never reduces inside λ bodies or arguments.
+ */
+private fun weakHeadNormalForm(expression: LambdaExpression): LambdaExpression {
+    if (expression !is Application) return expression
+    val function = weakHeadNormalForm(expression.function)
+    return if (function is Abstraction)
+        weakHeadNormalForm(function.body.substitute(function.parameter, expression.argument))
     else
-        Application(first, lambdaExpression.second)
+        Application(function, expression.argument)
 }

@@ -1,7 +1,7 @@
 package com.eltomato.lambda.terms
 
 import com.eltomato.lambda.`_`
-import com.eltomato.lambda.rules.reduce
+import com.eltomato.lambda.rules.normalize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,119 +10,119 @@ class NumeralsTest {
     @Test
     fun succZero() {
         val result = succ _ zero
-        assertEquals(one, reduce(result))
+        assertEquals(one, normalize(result))
     }
 
     @Test
     fun succOne() {
         val result = succ _ one
-        assertEquals(two, reduce(result))
+        assertEquals(two, normalize(result))
     }
 
     @Test
     fun succTwo() {
         val result = succ _ two
-        assertEquals(three, reduce(result))
+        assertEquals(three, normalize(result))
     }
 
     @Test
     fun succThree() {
         val result = succ _ three
-        assertEquals(four, reduce(result))
+        assertEquals(four, normalize(result))
     }
 
     @Test
     fun succFour() {
         val result = succ _ four
-        assertEquals(five, reduce(result))
+        assertEquals(five, normalize(result))
     }
 
     @Test
     fun succFive() {
         val result = succ _ five
-        assertEquals(six, reduce(result))
+        assertEquals(six, normalize(result))
     }
 
     @Test
     fun zeroTimesOne() {
         val result = multiply _ zero _ one
-        assertEquals(zero, reduce(result))
+        assertEquals(zero, normalize(result))
     }
 
     @Test
     fun oneTimeZero() {
         val result = multiply _ one _ zero
-        assertEquals(zero, reduce(result))
+        assertEquals(zero, normalize(result))
     }
 
     @Test
     fun twoTimesOne() {
         val result = multiply _ two _ one
-        assertEquals(two, reduce(result))
+        assertEquals(two, normalize(result))
     }
 
     @Test
     fun threeTimesTwo() {
         val result = multiply _ three _ two
-        assertEquals(six, reduce(result))
+        assertEquals(six, normalize(result))
     }
 
     @Test
     fun twoTimesThree() {
         val result = multiply _ two _ three
-        assertEquals(six, reduce(result))
+        assertEquals(six, normalize(result))
     }
 
     @Test
     fun twoTimesSix() {
         val result = multiply _ two _ six
-        assertEquals(twelve, reduce(result))
+        assertEquals(twelve, normalize(result))
     }
 
     @Test
     fun threeTimesFour() {
         val result = multiply _ three _ four
-        assertEquals(twelve, reduce(result))
+        assertEquals(twelve, normalize(result))
     }
 
     @Test
     fun predOne() {
         val result = pred _ one
-        assertEquals(zero, reduce(result))
+        assertEquals(zero, normalize(result))
     }
 
     @Test
     fun predZero() {
         val result = pred _ zero
-        assertEquals(zero, reduce(result))
+        assertEquals(zero, normalize(result))
     }
 
     @Test
     fun predTwo() {
         val result = pred _ two
-        assertEquals(one, reduce(result))
+        assertEquals(one, normalize(result))
     }
 
     @Test
     fun predThree() {
         val result = pred _ three
-        assertEquals(two, reduce(result))
+        assertEquals(two, normalize(result))
     }
 
     @Test
     fun predFour() {
         val result = pred _ four
-        assertEquals(three, reduce(result))
+        assertEquals(three, normalize(result))
     }
 
     @Test
     fun isZero() {
-        assertEquals(tru3, reduce(isZero _ zero))
-        assertEquals(fals3, reduce(isZero _ one))
-        assertEquals(fals3, reduce(isZero _ two))
-        assertEquals(fals3, reduce(isZero _ four))
-        assertEquals(fals3, reduce(isZero _ five))
-        assertEquals(fals3, reduce(isZero _ six))
-        assertEquals(fals3, reduce(isZero _ twelve))
+        assertEquals(True, normalize(isZero _ zero))
+        assertEquals(False, normalize(isZero _ one))
+        assertEquals(False, normalize(isZero _ two))
+        assertEquals(False, normalize(isZero _ four))
+        assertEquals(False, normalize(isZero _ five))
+        assertEquals(False, normalize(isZero _ six))
+        assertEquals(False, normalize(isZero _ twelve))
     }
 }

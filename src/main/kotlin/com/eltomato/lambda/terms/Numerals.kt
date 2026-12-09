@@ -89,7 +89,7 @@ val pow = λ("a") { a ->
  * so the result stays `true` only when n is zero.
  */
 val isZero = λ("n") { n ->
-    n _ λ("x") { x -> fals3 } _ tru3
+    n _ λ("x") { x -> False } _ True
 }
 
 private val pairStep =

@@ -2,7 +2,7 @@ package com.eltomato.lambda.evaluator
 
 import com.eltomato.lambda.LambdaExpression
 import com.eltomato.lambda.`_`
-import com.eltomato.lambda.rules.`β-reduction`
+import com.eltomato.lambda.rules.step
 import com.eltomato.lambda.terms.fact
 import com.eltomato.lambda.terms.three
 
@@ -11,5 +11,5 @@ fun main() {
     val program = fact _ three
 
     println(program)
-    generateSequence<LambdaExpression>(program, ::`β-reduction`).drop(1).forEach { println("= $it") }
+    generateSequence<LambdaExpression>(program, ::step).drop(1).forEach { println("= $it") }
 }
