@@ -16,6 +16,13 @@ class Glossary(
     private val numerals: Boolean = true,
 ) : (LambdaExpression) -> String? {
 
+    /**
+     * The term called [name], for use with [com.eltomato.lambda.parse]: a glossary entry, or a Church numeral
+     * if [name] is a number, or `null`. Example: `parse("fact 3", Glossary.standard::get)`.
+     */
+    operator fun get(name: String): LambdaExpression? =
+        entries[name] ?: if (numerals) name.toIntOrNull()?.let(::church) else null
+
     override fun invoke(expression: LambdaExpression): String? =
         entries.entries.firstOrNull { (_, term) -> expression alphaEquals term }?.key
             ?: if (numerals) expression.toChurchInt()?.toString() else null
