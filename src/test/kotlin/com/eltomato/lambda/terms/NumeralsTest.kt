@@ -1,128 +1,79 @@
 package com.eltomato.lambda.terms
 
+import com.eltomato.lambda.LambdaExpression.Variable
 import com.eltomato.lambda.`_`
+import com.eltomato.lambda.alphaEquals
 import com.eltomato.lambda.rules.normalize
+import com.eltomato.lambda.λ
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class NumeralsTest {
 
+    private val range = 0..6
+
     @Test
-    fun succZero() {
-        val result = succ _ zero
-        assertEquals(one, normalize(result))
+    fun churchEncodesTheHandWrittenNumerals() {
+        listOf(zero, one, two, three).forEachIndexed { n, numeral -> assertTrue(church(n) alphaEquals numeral) }
     }
 
     @Test
-    fun succOne() {
-        val result = succ _ one
-        assertEquals(two, normalize(result))
+    fun churchRejectsNegativeNumbers() {
+        kotlin.test.assertFailsWith<IllegalArgumentException> { church(-1) }
     }
 
     @Test
-    fun succTwo() {
-        val result = succ _ two
-        assertEquals(three, normalize(result))
+    fun toChurchIntDecodesNumerals() {
+        range.forEach { assertEquals(it, church(it).toChurchInt()) }
     }
 
     @Test
-    fun succThree() {
-        val result = succ _ three
-        assertEquals(four, normalize(result))
+    fun toChurchIntDoesNotDependOnVariableNames() {
+        assertEquals(2, λ("g") { g -> λ("y") { y -> g _ (g _ y) } }.toChurchInt())
     }
 
     @Test
-    fun succFour() {
-        val result = succ _ four
-        assertEquals(five, normalize(result))
+    fun toChurchIntRejectsNonNumerals() {
+        assertNull(Variable("x").toChurchInt())
+        assertNull(λ("f") { f -> λ("x") { x -> x _ f } }.toChurchInt())
+        assertNull(λ("f") { f -> λ("x") { x -> f } }.toChurchInt())
+        assertNull(λ("f") { f -> f }.toChurchInt())
     }
 
     @Test
-    fun succFive() {
-        val result = succ _ five
-        assertEquals(six, normalize(result))
+    fun succ() {
+        range.forEach { assertEquals(it + 1, normalize(succ _ church(it)).toChurchInt()) }
     }
 
     @Test
-    fun zeroTimesOne() {
-        val result = multiply _ zero _ one
-        assertEquals(zero, normalize(result))
+    fun succWithDifferentVariableNamesIsStillCorrect() {
+        val renamedSucc = λ("m") { m -> λ("g") { g -> λ("y") { y -> g _ (m _ g _ y) } } }
+        assertTrue(normalize(renamedSucc _ zero) alphaEquals one)
     }
 
     @Test
-    fun oneTimeZero() {
-        val result = multiply _ one _ zero
-        assertEquals(zero, normalize(result))
+    fun multiply() {
+        for (a in range) for (b in range)
+            assertEquals(a * b, normalize(multiply _ church(a) _ church(b)).toChurchInt(), "$a * $b")
     }
 
     @Test
-    fun twoTimesOne() {
-        val result = multiply _ two _ one
-        assertEquals(two, normalize(result))
+    fun pow() {
+        for (a in 0..3) for (b in 0..3) {
+            val expected = Math.pow(a.toDouble(), b.toDouble()).toInt()
+            assertEquals(expected, normalize(pow _ church(a) _ church(b)).toChurchInt(), "$a ^ $b")
+        }
     }
 
     @Test
-    fun threeTimesTwo() {
-        val result = multiply _ three _ two
-        assertEquals(six, normalize(result))
-    }
-
-    @Test
-    fun twoTimesThree() {
-        val result = multiply _ two _ three
-        assertEquals(six, normalize(result))
-    }
-
-    @Test
-    fun twoTimesSix() {
-        val result = multiply _ two _ six
-        assertEquals(twelve, normalize(result))
-    }
-
-    @Test
-    fun threeTimesFour() {
-        val result = multiply _ three _ four
-        assertEquals(twelve, normalize(result))
-    }
-
-    @Test
-    fun predOne() {
-        val result = pred _ one
-        assertEquals(zero, normalize(result))
-    }
-
-    @Test
-    fun predZero() {
-        val result = pred _ zero
-        assertEquals(zero, normalize(result))
-    }
-
-    @Test
-    fun predTwo() {
-        val result = pred _ two
-        assertEquals(one, normalize(result))
-    }
-
-    @Test
-    fun predThree() {
-        val result = pred _ three
-        assertEquals(two, normalize(result))
-    }
-
-    @Test
-    fun predFour() {
-        val result = pred _ four
-        assertEquals(three, normalize(result))
+    fun predIsTruncatedAtZero() {
+        range.forEach { assertEquals(maxOf(it - 1, 0), normalize(pred _ church(it)).toChurchInt()) }
     }
 
     @Test
     fun isZero() {
-        assertEquals(True, normalize(isZero _ zero))
-        assertEquals(False, normalize(isZero _ one))
-        assertEquals(False, normalize(isZero _ two))
-        assertEquals(False, normalize(isZero _ four))
-        assertEquals(False, normalize(isZero _ five))
-        assertEquals(False, normalize(isZero _ six))
-        assertEquals(False, normalize(isZero _ twelve))
+        range.forEach { assertEquals(it == 0, normalize(isZero _ church(it)).toChurchBoolean()) }
     }
 }

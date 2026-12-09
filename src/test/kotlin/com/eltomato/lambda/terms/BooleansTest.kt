@@ -34,4 +34,11 @@ class BooleansTest {
     fun doubleNegation() {
         assertEquals(True, normalize(not _ (not _ True)))
     }
+
+    @Test
+    fun toChurchBooleanDecodesBooleans() {
+        assertEquals(true, True.toChurchBoolean())
+        assertEquals(false, False.toChurchBoolean())
+        assertEquals(null, Variable("x").toChurchBoolean())
+    }
 }
