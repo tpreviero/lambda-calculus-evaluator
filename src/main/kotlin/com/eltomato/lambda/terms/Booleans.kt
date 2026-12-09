@@ -3,14 +3,16 @@ package com.eltomato.lambda.terms
 import com.eltomato.lambda.`_`
 import com.eltomato.lambda.λ
 
-val tru3 =
+/** Church boolean `true`: of two alternatives, selects the first. */
+val True =
     λ("a") { a ->
         λ("b") { b ->
             a
         }
     }
 
-val fals3 =
+/** Church boolean `false`: of two alternatives, selects the second. */
+val False =
     λ("a") { a ->
         λ("b") { b ->
             b
@@ -19,14 +21,15 @@ val fals3 =
 
 /** Boolean negation: a boolean selects between its two arguments, so `not b = b false true`. */
 val not = λ("b") { b ->
-    b _ fals3 _ tru3
+    b _ False _ True
 }
 
-val eef =
-    λ("c") { c ->
-        λ("t") { t ->
-            λ("o") { o ->
-                c _ t _ o
+/** `if condition then t else e`: since booleans already select, this just applies the condition to both branches. */
+val ifThenElse =
+    λ("condition") { condition ->
+        λ("then") { then ->
+            λ("else") { otherwise ->
+                condition _ then _ otherwise
             }
         }
     }

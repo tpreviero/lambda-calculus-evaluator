@@ -14,10 +14,10 @@ val pairOf =
 
 val first =
     λ("pair") { pair ->
-        pair _ tru3
+        pair _ True
     }
 
 val second =
     λ("pair") { pair ->
-        pair _ fals3
+        pair _ False
     }

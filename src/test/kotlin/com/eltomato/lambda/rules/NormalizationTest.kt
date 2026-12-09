@@ -13,19 +13,19 @@ class NormalizationTest {
     private val identity = λ("y") { y -> y }
 
     @Test
-    fun betaReductionContractsOnlyTheLeftmostOutermostRedex() {
+    fun stepContractsOnlyTheLeftmostOutermostRedex() {
         val program = identity _ (identity _ Variable("z"))
-        assertEquals(identity _ Variable("z"), `β-reduction`(program))
+        assertEquals(identity _ Variable("z"), step(program))
     }
 
     @Test
-    fun betaReductionOfNormalFormIsNull() {
-        assertNull(`β-reduction`(six))
+    fun stepOfNormalFormIsNull() {
+        assertNull(step(six))
     }
 
     @Test
     fun bigStepComputesFactorial() {
-        assertEquals(six, reduce(fact _ three, Semantics.BIG_STEP))
+        assertEquals(six, normalize(fact _ three, Semantics.BIG_STEP))
     }
 
     @Test
@@ -37,6 +37,31 @@ class NormalizationTest {
             multiply _ three _ four,
             isZero _ zero,
             second _ (pairOf _ Variable("a") _ Variable("b")),
-        ).forEach { assertEquals(reduce(it, Semantics.SMALL_STEP), reduce(it, Semantics.BIG_STEP)) }
+        ).forEach { assertEquals(normalize(it, Semantics.SMALL_STEP), normalize(it, Semantics.BIG_STEP)) }
+    }
+
+    @Test
+    fun substitutionReplacesFreeOccurrences() {
+        val x = Variable("x")
+        assertEquals(Variable("y") _ Variable("y"), (x _ x).substitute("x", Variable("y")))
+    }
+
+    @Test
+    fun substitutionDoesNotEnterAShadowingBinder() {
+        val term = λ("x") { x -> x }
+        assertEquals(term, term.substitute("x", Variable("y")))
+    }
+
+    @Test
+    fun substitutionRenamesBinderToAvoidCapture() {
+        // (λy.x)[x := y] must be λy'.y, not λy.y
+        val term = λ("y") { _ -> Variable("x") }
+        assertEquals(λ("y'") { _ -> Variable("y") }, term.substitute("x", Variable("y")))
+    }
+
+    @Test
+    fun freeVariablesExcludeBoundOnes() {
+        val term = λ("x") { x -> x _ Variable("y") } _ Variable("z")
+        assertEquals(setOf("y", "z"), term.freeVariables())
     }
 }
