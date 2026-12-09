@@ -8,32 +8,9 @@ import kotlin.test.assertEquals
 class FactorialTest {
 
     @Test
-    fun zeroFactorial() {
-        val statement = fact _ zero
-        assertEquals(one, normalize(statement))
-    }
-
-    @Test
-    fun oneFactorial() {
-        val statement = fact _ one
-        assertEquals(one, normalize(statement))
-    }
-
-    @Test
-    fun twoFactorial() {
-        val statement = fact _ two
-        assertEquals(two, normalize(statement))
-    }
-
-    @Test
-    fun threeFactorial() {
-        val statement = fact _ three
-        assertEquals(six, normalize(statement))
-    }
-
-    @Test
-    fun fourFactorial() {
-        val statement = fact _ four
-        assertEquals(normalize(multiply _ twelve _ two), normalize(statement))
+    fun factorial() {
+        listOf(0 to 1, 1 to 1, 2 to 2, 3 to 6, 4 to 24).forEach { (n, expected) ->
+            assertEquals(expected, normalize(fact _ church(n)).toChurchInt(), "$n!")
+        }
     }
 }

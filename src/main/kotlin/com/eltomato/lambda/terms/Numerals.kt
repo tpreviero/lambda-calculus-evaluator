@@ -1,10 +1,45 @@
 package com.eltomato.lambda.terms
 
+import com.eltomato.lambda.LambdaExpression
+import com.eltomato.lambda.LambdaExpression.*
 import com.eltomato.lambda.`_`
 import com.eltomato.lambda.λ
 
+/**
+ * The Church numeral for [n]: `λf.λx.f (f (… (f x)))`, with `f` applied [n] times.
+ * A number is represented by what it does: "apply a function n times".
+ */
+fun church(n: Int): LambdaExpression {
+    require(n >= 0) { "Church numerals encode natural numbers, got $n" }
+    return λ("f") { f ->
+        λ("x") { x ->
+            (1..n).fold(x as LambdaExpression) { body, _ -> f _ body }
+        }
+    }
+}
+
+/**
+ * Reads a Church numeral back as an [Int], or returns `null` if this term is not (syntactically) of the form
+ * `λf.λx.f (f (… x))`. Normalize the term first: `normalize(fact _ three).toChurchInt()`.
+ */
+fun LambdaExpression.toChurchInt(): Int? {
+    if (this !is Abstraction) return null
+    val inner = body as? Abstraction ?: return null
+    val f = parameter
+    val x = inner.parameter
+    var current = inner.body
+    var count = 0
+    while (current is Application && f != x) {
+        val function = current.function
+        if (function !is Variable || function.name != f) return null
+        current = current.argument
+        count++
+    }
+    return if (current is Variable && current.name == x) count else null
+}
+
 val zero =
-        λ("f") {
+        λ("f") { f ->
             λ("x") { x ->
                 x
             }
@@ -31,34 +66,7 @@ val three =
             }
         }
 
-val four =
-        λ("f") { f ->
-            λ("x") { x ->
-                f _ (f _ (f _ (f _ x)))
-            }
-        }
-
-val five =
-        λ("f") { f ->
-            λ("x") { x ->
-                f _ (f _ (f _ (f _ (f _ x))))
-            }
-        }
-
-val six =
-        λ("f") { f ->
-            λ("x") { x ->
-                f _ (f _ (f _ (f _ (f _ (f _ x)))))
-            }
-        }
-
-val twelve =
-        λ("f") { f ->
-            λ("x") { x ->
-                f _ (f _ (f _ (f _ (f _ (f _ (f _ (f _ (f _ (f _ (f _ (f _ x)))))))))))
-            }
-        }
-
+/** `succ n` applies `f` one more time than `n` does. */
 val succ = λ("n") { n ->
     λ("f") { f ->
         λ("x") { x ->

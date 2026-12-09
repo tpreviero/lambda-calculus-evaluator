@@ -1,6 +1,8 @@
 package com.eltomato.lambda.terms
 
+import com.eltomato.lambda.LambdaExpression
 import com.eltomato.lambda.`_`
+import com.eltomato.lambda.alphaEquals
 import com.eltomato.lambda.λ
 
 /** Church boolean `true`: of two alternatives, selects the first. */
@@ -33,3 +35,10 @@ val ifThenElse =
             }
         }
     }
+
+/** Reads a Church boolean back as a [Boolean], or returns `null` if this term is neither [True] nor [False]. */
+fun LambdaExpression.toChurchBoolean(): Boolean? = when {
+    this alphaEquals True -> true
+    this alphaEquals False -> false
+    else -> null
+}

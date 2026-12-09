@@ -20,21 +20,21 @@ class NormalizationTest {
 
     @Test
     fun stepOfNormalFormIsNull() {
-        assertNull(step(six))
+        assertNull(step(church(6)))
     }
 
     @Test
     fun bigStepComputesFactorial() {
-        assertEquals(six, normalize(fact _ three, Semantics.BIG_STEP))
+        assertEquals(6, normalize(fact _ three, Semantics.BIG_STEP).toChurchInt())
     }
 
     @Test
     fun bigStepAgreesWithSmallStep() {
         listOf(
             fact _ zero,
-            fact _ four,
-            pred _ four,
-            multiply _ three _ four,
+            fact _ church(4),
+            pred _ church(4),
+            multiply _ three _ church(4),
             isZero _ zero,
             second _ (pairOf _ Variable("a") _ Variable("b")),
         ).forEach { assertEquals(normalize(it, Semantics.SMALL_STEP), normalize(it, Semantics.BIG_STEP)) }
