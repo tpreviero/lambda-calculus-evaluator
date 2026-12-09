@@ -6,6 +6,7 @@ import com.eltomato.lambda.terms.*
 import com.eltomato.lambda.λ
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class NormalizationTest {
@@ -63,5 +64,30 @@ class NormalizationTest {
     fun freeVariablesExcludeBoundOnes() {
         val term = λ("x") { x -> x _ Variable("y") } _ Variable("z")
         assertEquals(setOf("y", "z"), term.freeVariables())
+    }
+
+    private val omega = λ("x") { x -> x _ x } _ λ("x") { x -> x _ x }
+
+    @Test
+    fun termWithoutNormalFormHitsTheStepLimit() {
+        Semantics.entries.forEach { semantics ->
+            val error = assertFailsWith<NormalizationLimitExceeded> { normalize(omega, semantics, maxSteps = 100) }
+            assertEquals(100, error.maxSteps)
+        }
+    }
+
+    @Test
+    fun fixedPointAloneHasNoNormalForm() {
+        assertFailsWith<NormalizationLimitExceeded> { normalize(fact, maxSteps = 1_000) }
+    }
+
+    @Test
+    fun stepLimitIsExact() {
+        // (λy.y) ((λy.y) z) needs exactly two β-reductions
+        val program = identity _ (identity _ Variable("z"))
+        Semantics.entries.forEach { semantics ->
+            assertEquals(Variable("z"), normalize(program, semantics, maxSteps = 2))
+            assertFailsWith<NormalizationLimitExceeded> { normalize(program, semantics, maxSteps = 1) }
+        }
     }
 }
