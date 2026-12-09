@@ -12,28 +12,57 @@ import com.eltomato.lambda.LambdaExpression.*
 enum class Semantics { SMALL_STEP, BIG_STEP }
 
 /**
- * Reduces [expression] to its β-normal form. Does not terminate if the term has no normal form.
+ * The default maximum number of β-reductions [normalize] performs before giving up.
+ * For scale: `fact 3` needs about 1,600 small steps and `fact 4` about 10,700.
  */
-fun normalize(expression: LambdaExpression, semantics: Semantics = Semantics.SMALL_STEP): LambdaExpression =
-    when (semantics) {
-        Semantics.SMALL_STEP -> smallStep(expression)
-        Semantics.BIG_STEP -> bigStep(expression)
-    }
+const val DEFAULT_MAX_STEPS = 100_000
 
-private tailrec fun smallStep(expression: LambdaExpression): LambdaExpression {
-    val next = step(expression) ?: return expression
-    return smallStep(next)
+/** Thrown when a term is still not in normal form after the allowed number of β-reductions. */
+class NormalizationLimitExceeded(val maxSteps: Int) :
+    RuntimeException("No normal form reached after $maxSteps β-reductions: the term may have no normal form (e.g. Ω or Y f)")
+
+/**
+ * Reduces [expression] to its β-normal form, performing at most [maxSteps] β-reductions.
+ *
+ * Not every term has a normal form: `Ω = (λx.x x) (λx.x x)` reduces to itself forever, and so does `Y f`
+ * on its own. Instead of looping forever, this throws [NormalizationLimitExceeded] once [maxSteps] is reached.
+ */
+fun normalize(
+    expression: LambdaExpression,
+    semantics: Semantics = Semantics.SMALL_STEP,
+    maxSteps: Int = DEFAULT_MAX_STEPS,
+): LambdaExpression {
+    val budget = StepBudget(maxSteps)
+    return when (semantics) {
+        Semantics.SMALL_STEP -> smallStep(expression, budget)
+        Semantics.BIG_STEP -> bigStep(expression, budget)
+    }
 }
 
-private fun bigStep(expression: LambdaExpression): LambdaExpression = when (expression) {
+private class StepBudget(private val maxSteps: Int) {
+    private var used = 0
+
+    fun spend() {
+        if (++used > maxSteps) throw NormalizationLimitExceeded(maxSteps)
+    }
+}
+
+private tailrec fun smallStep(expression: LambdaExpression, budget: StepBudget): LambdaExpression {
+    val next = step(expression) ?: return expression
+    budget.spend()
+    return smallStep(next, budget)
+}
+
+private fun bigStep(expression: LambdaExpression, budget: StepBudget): LambdaExpression = when (expression) {
     is Variable -> expression
-    is Abstraction -> Abstraction(expression.parameter, bigStep(expression.body))
+    is Abstraction -> Abstraction(expression.parameter, bigStep(expression.body, budget))
     is Application -> {
-        val function = weakHeadNormalForm(expression.function)
-        if (function is Abstraction)
-            bigStep(function.body.substitute(function.parameter, expression.argument))
-        else
-            Application(bigStep(function), bigStep(expression.argument))
+        val function = weakHeadNormalForm(expression.function, budget)
+        if (function is Abstraction) {
+            budget.spend()
+            bigStep(function.body.substitute(function.parameter, expression.argument), budget)
+        } else
+            Application(bigStep(function, budget), bigStep(expression.argument, budget))
     }
 }
 
@@ -41,11 +70,12 @@ private fun bigStep(expression: LambdaExpression): LambdaExpression = when (expr
  * Reduces only the head of the term, until it is either a λ or an application whose head is a variable.
  * It never reduces inside λ bodies or arguments.
  */
-private fun weakHeadNormalForm(expression: LambdaExpression): LambdaExpression {
+private fun weakHeadNormalForm(expression: LambdaExpression, budget: StepBudget): LambdaExpression {
     if (expression !is Application) return expression
-    val function = weakHeadNormalForm(expression.function)
-    return if (function is Abstraction)
-        weakHeadNormalForm(function.body.substitute(function.parameter, expression.argument))
-    else
+    val function = weakHeadNormalForm(expression.function, budget)
+    return if (function is Abstraction) {
+        budget.spend()
+        weakHeadNormalForm(function.body.substitute(function.parameter, expression.argument), budget)
+    } else
         Application(function, expression.argument)
 }
